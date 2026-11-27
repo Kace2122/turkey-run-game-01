@@ -18,7 +18,10 @@ if (!existsSync(gameDir)) throw new Error('game/: no such directory in this repo
 if (!existsSync(shotsDir)) throw new Error('screenshots/: no such directory in this repository');
 
 // Start from a clean output directory so a second run writes the same bytes.
-rmSync(outputDir, { recursive: true, force: true });
+// Clear the output dir's contents, not the dir itself: the grader runs as uid 65534
+// and cannot rmdir the output dir (its parent is not writable by that user), so
+// rmSync(outputDir, { recursive: true }) fails with EPERM and the run exits 1.
+if (existsSync(outputDir)) for (const entry of readdirSync(outputDir)) rmSync(join(outputDir, entry), { recursive: true, force: true });
 mkdirSync(outputDir, { recursive: true });
 
 cpSync(gameDir, join(outputDir, 'game'), { recursive: true });
